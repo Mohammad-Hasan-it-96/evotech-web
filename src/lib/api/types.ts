@@ -124,6 +124,8 @@ export interface DeviceSubscription {
   referral_rewards_count?: number;
   /** Live shared statement links (ADR 0013); present on the listing. */
   statements_count?: number;
+  /** The device belongs to a multi-device shop (ADR 0011), so staff can recover it. */
+  has_shop: boolean;
   stars: number | null;
   comment: string | null;
   created_at: string | null;
@@ -143,6 +145,24 @@ export interface DeviceStatementLink {
   entries_count: number;
   created_at: string | null;
   expires_at: string;
+}
+
+/**
+ * A new recovery code for the shop behind a device (evotech-core ADR 0011, 5c).
+ *
+ * The server keeps only a hash, so this answer is the one time the code can be read.
+ * `send_to` is the shop's own number, which only staff can change. `profile_phone` is
+ * the one in the app's profile, which the app can change.
+ */
+export interface DeviceRecoveryCode {
+  code: string;
+  expires_at: string;
+  send_to: string;
+  profile_phone: string | null;
+  /** The two numbers above are not the same: a warning, not an error. */
+  phones_differ: boolean;
+  /** Nothing was ever uploaded: probably a shop opened by mistake on a new phone. */
+  shop_is_empty: boolean;
 }
 
 /**
