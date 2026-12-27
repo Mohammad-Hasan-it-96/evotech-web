@@ -5,6 +5,7 @@ import type {
   DeviceApp,
   DeviceCatalogPlan,
   DeviceNotification,
+  DeviceRecoveryCode,
   DeviceStatementLink,
   DeviceSubscription,
   Paginated,
@@ -150,6 +151,31 @@ export function fetchDeviceStatements(deviceId: string) {
 /** Stops a shared statement link now; the page then reads "not available". */
 export function deleteDeviceStatement(id: string) {
   return apiFetch<void>(`/v1/device-statements/${id}`, { method: "DELETE" });
+}
+
+/**
+ * Create a one-time recovery code for the shop behind a device (ADR 0011, 5c). It
+ * lives 24 hours and cancels the shop's earlier code.
+ *
+ * 422s with `SHOP_PHONE_MISSING` when the shop has no number to send it to, and with
+ * `SHOP_NOT_LINKED` when the device has no shop.
+ */
+export function createRecoveryCode(deviceId: string) {
+  return apiFetch<ApiEnvelope<DeviceRecoveryCode>>(
+    `/v1/device-subscriptions/${deviceId}/recovery-code`,
+    { method: "POST" },
+  );
+}
+
+/**
+ * Change the number a shop's recovery codes are sent to — not the profile's `phone`.
+ * A code that is still open went to the old number, so the server stops it.
+ */
+export function updateShopPhone(deviceId: string, phone: string) {
+  return apiFetch<ApiEnvelope<{ shop_phone: string }>>(
+    `/v1/device-subscriptions/${deviceId}/shop-phone`,
+    { method: "PATCH", body: { phone } },
+  );
 }
 
 // --- Releases (Download Center) ---

@@ -23,6 +23,7 @@ import {
 import { ActivateDeviceDialog } from "./activate-device-dialog";
 import { DeclineDeviceDialog } from "./decline-device-dialog";
 import { DeleteDeviceDialog } from "./delete-device-dialog";
+import { RecoveryCodeDialog } from "./recovery-code-dialog";
 import { SharedLinksDialog } from "./shared-links-dialog";
 
 /**
@@ -153,6 +154,14 @@ function DeviceRow({ device }: { device: DeviceSubscription }) {
         {device.google_account ? (
           <div className="mt-0.5 text-[11px] text-muted-foreground" dir="ltr">
             {t("googleAccount")}: {device.google_account}
+          </div>
+        ) : null}
+        {/* Multi-device shops (ADR 0011, 5c) — the way back for a main phone that lost
+            its shop. Not in the actions column: it is rare, and one more button there
+            pushes Activate out of sight on a laptop. */}
+        {device.has_shop ? (
+          <div className="mt-0.5 text-[11px]">
+            <RecoveryCodeDialog device={device} />
           </div>
         ) : null}
         {/* Referrals (ADR 0012) — only for apps that run them, so most rows of
